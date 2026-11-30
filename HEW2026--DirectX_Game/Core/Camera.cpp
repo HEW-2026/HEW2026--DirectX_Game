@@ -12,6 +12,7 @@ void Camera::Init()
 	m_viewScale = 1.0f;
 	m_viewScaleTarget = 1.0f;
 	m_followRate = CAMERA_FOLLOW_RATE;
+	m_shakeType = SHAKE_RANDOM;
 	m_shakePower = 0.0f;
 	m_shakeFrame = 0;
 	m_shakeFrameMax = 0;
@@ -34,13 +35,13 @@ void Camera::Update()
 	// ステージの外を映さないようにする
 	KeepInBounds();
 
-	// 揺れ(残りフレームに比例して小さくする)
+	// 揺れ(ピクセルをワールドの長さに直す。揺れてもステージの外は映さない)
 	m_shakeOffset = { 0.0f, 0.0f };
 	if (m_shakeFrame > 0) {
-		float power = m_shakePower * m_shakeFrame / m_shakeFrameMax;
-		// 揺れ幅 × -1〜1 の乱数
-		m_shakeOffset.x = power * (rand() / (float)RAND_MAX * 2.0f - 1.0f);
-		m_shakeOffset.y = power * (rand() / (float)RAND_MAX * 2.0f - 1.0f);
+		DirectX::XMFLOAT2 pixel = GetShakePixel();
+		float scale = GetScreenScale();
+		DirectX::XMFLOAT2 shaken = GetBoundedPos({ m_pos.x + pixel.x / scale, m_pos.y + pixel.y / scale });
+		m_shakeOffset = { shaken.x - m_pos.x, shaken.y - m_pos.y };
 		m_shakeFrame--;
 	}
 }
@@ -67,11 +68,29 @@ void Camera::SetViewScale(float scale)
 	m_viewScaleTarget = scale;
 }
 
-void Camera::Shake(float power, float second)
+void Camera::Shake(SHAKE_TYPE type, float power, float second)
 {
+	// 今の揺れの方が強ければ、今の揺れを続ける(小さい揺れで大きい揺れが消えないように)
+	if (m_shakeFrame > 0) {
+		float nowPower = m_shakePower * m_shakeFrame / m_shakeFrameMax;
+		if (nowPower > power) {
+			return;
+		}
+	}
+
+	int frame = (int)(second * FPS + 0.5f); // 秒 → フレーム数(四捨五入)
+	if (frame <= 0) {
+		return;
+	}
+	m_shakeType = type;
 	m_shakePower = power;
-	m_shakeFrame = (int)(second * FPS + 0.5f); // 秒 → フレーム数(四捨五入)
-	m_shakeFrameMax = m_shakeFrame;
+	m_shakeFrame = frame;
+	m_shakeFrameMax = frame;
+}
+
+void Camera::Shake(ShakeParam param)
+{
+	Shake(param.type, param.power, param.second);
 }
 
 void Camera::SetBounds(float left, float bottom, float right, float top)
@@ -150,8 +169,13 @@ float Camera::GetScreenScale()
 
 void Camera::KeepInBounds()
 {
+	m_pos = GetBoundedPos(m_pos);
+}
+
+DirectX::XMFLOAT2 Camera::GetBoundedPos(DirectX::XMFLOAT2 pos)
+{
 	if (!m_useBounds) {
-		return;
+		return pos;
 	}
 
 	// 画面の半分の大きさ(ワールド座標)
@@ -160,27 +184,51 @@ void Camera::KeepInBounds()
 
 	// 横：ステージが画面より狭ければ中央、広ければ端で止める
 	if (m_boundRight - m_boundLeft <= halfW * 2.0f) {
-		m_pos.x = (m_boundLeft + m_boundRight) / 2.0f;
+		pos.x = (m_boundLeft + m_boundRight) / 2.0f;
 	}
 	else {
-		if (m_pos.x < m_boundLeft + halfW) m_pos.x = m_boundLeft + halfW;
-		if (m_pos.x > m_boundRight - halfW) m_pos.x = m_boundRight - halfW;
+		if (pos.x < m_boundLeft + halfW) pos.x = m_boundLeft + halfW;
+		if (pos.x > m_boundRight - halfW) pos.x = m_boundRight - halfW;
 	}
 
 	// 縦：横と同じ
 	if (m_boundTop - m_boundBottom <= halfH * 2.0f) {
-		m_pos.y = (m_boundBottom + m_boundTop) / 2.0f;
+		pos.y = (m_boundBottom + m_boundTop) / 2.0f;
 	}
 	else {
-		if (m_pos.y < m_boundBottom + halfH) m_pos.y = m_boundBottom + halfH;
-		if (m_pos.y > m_boundTop - halfH) m_pos.y = m_boundTop - halfH;
+		if (pos.y < m_boundBottom + halfH) pos.y = m_boundBottom + halfH;
+		if (pos.y > m_boundTop - halfH) pos.y = m_boundTop - halfH;
+	}
+	return pos;
+}
+
+DirectX::XMFLOAT2 Camera::GetShakePixel()
+{
+	// 揺れ幅は残りフレームに比例して小さくする
+	float power = m_shakePower * m_shakeFrame / m_shakeFrameMax;
+	float randomX = rand() / (float)RAND_MAX * 2.0f - 1.0f;	// -1〜1 の乱数
+	float randomY = rand() / (float)RAND_MAX * 2.0f - 1.0f;
+
+	switch (m_shakeType) {
+	case SHAKE_HORIZONTAL:
+		return { power * randomX, 0.0f };
+	case SHAKE_VERTICAL:
+		return { 0.0f, power * randomY };
+	case SHAKE_WAVE:
+	{
+		// 揺れ始めてからのフレーム数で sin を進める(縦は横の半分の速さ)
+		float angle = (m_shakeFrameMax - m_shakeFrame) * SHAKE_WAVE_SPEED;
+		return { power * sinf(angle), power * sinf(angle * 0.5f) };
+	}
+	default: // SHAKE_RANDOM
+		return { power * randomX, power * randomY };
 	}
 }
 
 bool Camera::IsInView(float x, float y, float radius)
 {
 	// 揺れでずれる分も含めて調べる
-	float margin = radius + m_shakePower;
+	float margin = radius + m_shakePower / GetScreenScale();
 	if (x + margin < GetViewLeft()) return false;
 	if (x - margin > GetViewRight()) return false;
 	if (y + margin < GetViewBottom()) return false;

@@ -64,12 +64,15 @@ void Action::Update()
 	UpdateMousePos();
 }
 
-void Action::ResetInput()
+void Action::ResetInput(int ignoreFrame)
 {
 	m_isDriftLock = true;
 	m_drift = false;
 	m_driftOld = false;
-	m_ignoreFrame = ACTION_IGNORE_FRAME;
+	m_ignoreFrame = ignoreFrame;
+	if (m_ignoreFrame < ACTION_IGNORE_FRAME) {
+		m_ignoreFrame = ACTION_IGNORE_FRAME;
+	}
 }
 
 bool Action::IsDriftHold()

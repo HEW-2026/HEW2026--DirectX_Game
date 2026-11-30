@@ -108,6 +108,12 @@
     <ClCompile Include="Game\Scenes\TitleScene.cpp">
       <Filter>ソース ファイル\Game\Scenes</Filter>
     </ClCompile>
+    <ClCompile Include="Game\Scenes\Scene.cpp">
+      <Filter>ソース ファイル\Game\Scenes</Filter>
+    </ClCompile>
+    <ClCompile Include="Core\Fade.cpp">
+      <Filter>ソース ファイル\Core</Filter>
+    </ClCompile>
     <ClCompile Include="Game\Scenes\GameScene.cpp">
       <Filter>ソース ファイル\Game\Scenes</Filter>
     </ClCompile>
@@ -161,6 +167,9 @@
     <ClInclude Include="Game\GameRecord.h">
       <Filter>ヘッダー ファイル\Game</Filter>
     </ClInclude>
+    <ClInclude Include="Game\JuiceConfig.h">
+      <Filter>ヘッダー ファイル\Game</Filter>
+    </ClInclude>
     <ClInclude Include="Core\Body.h">
       <Filter>ヘッダー ファイル\Core</Filter>
     </ClInclude>
@@ -184,6 +193,12 @@
     </ClInclude>
     <ClInclude Include="Game\Scenes\TitleScene.h">
       <Filter>ヘッダー ファイル\Game\Scenes</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\Scenes\Scene.h">
+      <Filter>ヘッダー ファイル\Game\Scenes</Filter>
+    </ClInclude>
+    <ClInclude Include="Core\Fade.h">
+      <Filter>ヘッダー ファイル\Core</Filter>
     </ClInclude>
     <ClInclude Include="Game\Scenes\GameScene.h">
       <Filter>ヘッダー ファイル\Game\Scenes</Filter>

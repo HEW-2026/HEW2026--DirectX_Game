@@ -1,8 +1,17 @@
 ﻿#include "Game.h"
+#include "Config.h"
 #include "DrawList.h"
+#include "JuiceConfig.h"
+#include "TitleScene.h"
+#include "GameScene.h"
+#include "ResultScene.h"
+
+Game* Game::m_pInstance = nullptr; // ゲームのインスタンス
 
 void Game::Init(HWND hWnd)
 {
+	m_pInstance = this;
+
 	RendererInit(hWnd); // DirectXを初期化
 
 	sound.Init();                   // サウンドを初期化
@@ -10,10 +19,13 @@ void Game::Init(HWND hWnd)
 
 	m_time.Init();               // ゲーム内の時間を初期化
 	m_action.Init(hWnd, &input); // 操作を初期化
+	m_fade.Init();               // フェードを初期化
 
 	m_record = {};               // 記録を空にする(全部0)
 
-	ChangeScene(SCENE_TITLE);    // タイトルから始める
+	// タイトルから始める(黒からフェードイン)
+	m_nextScene = SCENE_TITLE;
+	SwitchScene();
 }
 
 void Game::Update(void)
@@ -21,27 +33,25 @@ void Game::Update(void)
 	input.Update();    // キー入力を更新
 	m_time.Update();   // ゲーム内の時間を更新
 	m_action.Update(); // 操作を更新
+	m_fade.Update();   // フェードを進める
 
-	// 今のシーンを更新し、次のシーンを聞く
-	SCENE_ID next = SCENE_NONE;
-	switch (m_scene) {
-	case SCENE_TITLE:
-		m_titleScene.Update();
-		next = m_titleScene.GetNextScene();
+	switch (m_fade.GetState()) {
+	case FADE_OUT:
+		// 覆っている間はシーンを止める(クリアタイムなどが進まないように)
 		break;
-	case SCENE_GAME:
-		m_gameScene.Update();
-		next = m_gameScene.GetNextScene();
+	case FADE_COVERED:
+		// 覆いきったらシーンを切り替える
+		SwitchScene();
 		break;
-	case SCENE_RESULT:
-		m_resultScene.Update();
-		next = m_resultScene.GetNextScene();
+	default:
+		// FADE_NONE、FADE_IN の間はシーンを進める
+		m_pScene->Update();
 		break;
 	}
 
-	// 次のシーンが決まったら切り替える
-	if (next != SCENE_NONE) {
-		ChangeScene(next);
+	// 次のシーンが予約されたらフェードアウトを始める
+	if (m_nextScene != SCENE_NONE && m_fade.GetState() == FADE_NONE) {
+		m_fade.StartOut(FADE_TIME);
 	}
 }
 
@@ -49,39 +59,65 @@ void Game::Draw(void)
 {
 	RendererDrawStart(); // 描画開始
 
-	switch (m_scene) {
-	case SCENE_TITLE:	m_titleScene.Draw();	break;
-	case SCENE_GAME:	m_gameScene.Draw();		break;
-	case SCENE_RESULT:	m_resultScene.Draw();	break;
-	}
-
+	m_pScene->Draw();     // 今のシーンを描く
 	g_drawList.DrawAll(); // 予約した物を描画レイヤーの順に描く
+	m_fade.Draw();        // フェードは一番手前に描く
 
 	RendererDrawEnd();   // 描画終了
 }
 
 void Game::Uninit(void)
 {
-	ChangeScene(SCENE_NONE); // 今のシーンを終了
+	delete m_pScene;   // 今のシーンを終了
+	m_pScene = nullptr;
+	m_fade.Uninit();   // フェードを終了
 
 	sound.Uninit();    // サウンドを終了
 	RendererUninit();  // DirectXを終了
+	m_pInstance = nullptr;
+}
+
+Game* Game::GetInstance()
+{
+	return m_pInstance;
 }
 
 void Game::ChangeScene(SCENE_ID next)
 {
-	// 今のシーンを終了する
-	switch (m_scene) {
-	case SCENE_TITLE:	m_titleScene.Uninit();	break;
-	case SCENE_GAME:	m_gameScene.Uninit();	break;
-	case SCENE_RESULT:	m_resultScene.Uninit();	break;
+	// フェード中や、もう予約がある時は無視する(途中で別のシーンに切り替わらないように)
+	if (m_fade.IsFading() || m_nextScene != SCENE_NONE) {
+		return;
 	}
+	m_nextScene = next;
+}
 
-	// 次のシーンを初期化する(画像の読み込みもここで行われる)
-	m_scene = next;
-	switch (m_scene) {
-	case SCENE_TITLE:	m_titleScene.Init(&m_action);						break;
-	case SCENE_GAME:	m_gameScene.Init(&m_action, &sound, &m_time, &m_record);	break;
-	case SCENE_RESULT:	m_resultScene.Init(&m_action, &m_record);				break;
+Scene* Game::CreateScene(SCENE_ID id)
+{
+	switch (id) {
+	case SCENE_TITLE:	return new TitleScene;
+	case SCENE_GAME:	return new GameScene;
+	case SCENE_RESULT:	return new ResultScene;
+	default:			return nullptr;
 	}
 }
+
+void Game::SwitchScene()
+{
+	// 今のシーンを終了する(デストラクタで Uninit が呼ばれる)
+	delete m_pScene;
+
+	// 予約されたシーンを作る(コンストラクタで Init が呼ばれる。画像の読み込みもここ)
+	m_pScene = CreateScene(m_nextScene);
+	m_nextScene = SCENE_NONE;
+
+	// 前のシーンで押したボタンを持ち越さず、フェードインが終わるまでボタンを無視する
+	m_action.ResetInput((int)(FADE_TIME * FPS + 0.5f));
+
+	m_fade.StartIn(FADE_TIME);
+}
+
+Action* Game::GetAction() { return &m_action; }
+Sound* Game::GetSound() { return &sound; }
+GameTime* Game::GetTime() { return &m_time; }
+Fade* Game::GetFade() { return &m_fade; }
+GameRecord* Game::GetRecord() { return &m_record; }

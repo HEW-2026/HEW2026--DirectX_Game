@@ -17,7 +17,7 @@
 // Update は Game が毎フレーム呼ぶ。シーンやキャラからは呼ばない(2回呼ぶと「離した瞬間」が取れなくなる)。
 //
 // 使い方
-//   m_pAction->ResetInput();                      // シーンの Init で呼ぶ(前のシーンで押したボタンを持ち越さない)
+//   m_pAction->ResetInput();                      // 押しているボタンを無効にする(シーンの切り替えでは Game が呼ぶ)
 //   if (m_pAction->IsSpinTrigger()) { ... }       // 回転アタックを押した瞬間
 //   DirectX::XMFLOAT2 dir = m_pAction->GetMoveKeyDir(); // 方向キーの向き(押していなければ0,0)
 //
@@ -33,7 +33,7 @@ class Action
 public:
 	void Init(HWND hWnd, Input* pInput); // 初期化
 	void Update();                       // 更新(Game が input.Update() の後に呼ぶ)
-	void ResetInput();                   // 押しているボタンを無効にする(シーンの Init で呼ぶ)
+	void ResetInput(int ignoreFrame = ACTION_IGNORE_FRAME); // 押しているボタンを無効にし、ignoreFrame フレームの間ボタンを無視する(ACTION_IGNORE_FRAME より短くはしない)
 
 	bool IsDriftHold();    // ドリフト(押している間)
 	bool IsDriftRelease(); // ドリフトを離した瞬間

@@ -4,23 +4,25 @@
 //==========================================================//
 // 今は仮の画面。各ステージのタイムの表示は、数字の画像ができてから足す。
 //
+#include "Scene.h"
 #include "Object.h"
 #include "Action.h"
-#include "SceneID.h"
 #include "GameRecord.h"
 
-class ResultScene
+class ResultScene : public Scene
 {
 public:
-	void Init(Action* pAction, GameRecord* pRecord);	// 初期化(pRecord:各ステージのタイム)
-	void Update();				// 更新
-	void Draw();				// 描画
-	void Uninit();				// 終了
-	SCENE_ID GetNextScene();	// 次のシーン(変えない時はSCENE_NONE)
+	ResultScene();	// コンストラクタ(Init を呼ぶ)
+	~ResultScene();	// デストラクタ(Uninit を呼ぶ)
+
+	void Update();	// 更新
+	void Draw();	// 描画
 
 private:
 	Action* m_pAction = nullptr;		// 操作
 	GameRecord* m_pRecord = nullptr;	// 各ステージのタイム(数字の画像ができたら表示する)
 	Object m_image;						// 仮のリザルト画像
-	SCENE_ID m_nextScene = SCENE_NONE;	// 次のシーン
+
+	void Init();	// 初期化
+	void Uninit();	// 終了
 };

@@ -1,11 +1,20 @@
 ﻿#include "ResultScene.h"
+#include "Game.h"
 
-void ResultScene::Init(Action* pAction, GameRecord* pRecord)
+ResultScene::ResultScene()
 {
-	m_pAction = pAction;
-	m_pRecord = pRecord;
-	m_pAction->ResetInput(); // 前のシーンで押したボタンを持ち越さない
-	m_nextScene = SCENE_NONE;
+	Init();
+}
+
+ResultScene::~ResultScene()
+{
+	Uninit();
+}
+
+void ResultScene::Init()
+{
+	m_pAction = Game::GetInstance()->GetAction();
+	m_pRecord = Game::GetInstance()->GetRecord();
 
 	// 仮のリザルト画像(画面座標。タイトルと区別できるように黄色くする)
 	m_image.Init("asset/chara_test.png", 3, 4);
@@ -18,7 +27,7 @@ void ResultScene::Update()
 {
 	// 決定でタイトルへ
 	if (m_pAction->IsDecideTrigger()) {
-		m_nextScene = SCENE_TITLE;
+		Game::GetInstance()->ChangeScene(SCENE_TITLE);
 	}
 }
 
@@ -30,9 +39,4 @@ void ResultScene::Draw()
 void ResultScene::Uninit()
 {
 	m_image.Uninit();
-}
-
-SCENE_ID ResultScene::GetNextScene()
-{
-	return m_nextScene;
 }

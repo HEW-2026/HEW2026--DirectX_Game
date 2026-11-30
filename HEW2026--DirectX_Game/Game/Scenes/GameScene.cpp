@@ -1,5 +1,7 @@
 ﻿#include "GameScene.h"
+#include "Game.h"
 #include "Config.h"
+#include "JuiceConfig.h"
 #include <math.h>
 
 // 【サンプル】仕様書(v60)の値をドットに直したもの
@@ -12,22 +14,25 @@
 #define ZOOM_SPEED_START	(SPEC_PX(150.0f))	// この速さまでは引かない
 #define ZOOM_SPEED_FULL		(SPEC_PX(1400.0f))	// この速さで一番引く
 #define ZOOM_MAX			(1.6f)				// 一番引いた時の、映す範囲の倍率
-#define HITSTOP_KILL		(0.15f)				// 倒した時のヒットストップ(秒)
-#define HITSTOP_DAMAGE		(0.18f)				// 被弾した時のヒットストップ(秒)
-#define SHAKE_KILL			(SPEC_PX(12.0f))	// 倒した時の揺れ幅
-#define SHAKE_DAMAGE		(SPEC_PX(14.0f))	// 被弾した時の揺れ幅
-#define SHAKE_TIME			(0.25f)				// 揺れが収まるまでの時間(秒)
 #define DAMAGE_PASS_TIME	(0.6f)				// 被弾した後、敵をすり抜ける時間(秒)
 #define GOAL_MARGIN			(TILE_SIZE * 3.0f)	// ステージの右端からこれより近づいたらクリア
 
-void GameScene::Init(Action* pAction, Sound* pSound, GameTime* pTime, GameRecord* pRecord)
+GameScene::GameScene()
 {
-	m_pAction = pAction;
-	m_pSound = pSound;
-	m_pTime = pTime;
-	m_pRecord = pRecord;
-	m_nextScene = SCENE_NONE;
-	m_pAction->ResetInput(); // 前のシーンで押したボタンを持ち越さない
+	Init();
+}
+
+GameScene::~GameScene()
+{
+	Uninit();
+}
+
+void GameScene::Init()
+{
+	m_pAction = Game::GetInstance()->GetAction();
+	m_pSound = Game::GetInstance()->GetSound();
+	m_pTime = Game::GetInstance()->GetTime();
+	m_pRecord = Game::GetInstance()->GetRecord();
 
 	// ステージ
 	m_stage.Init("asset/Stage/sample.csv");
@@ -113,7 +118,7 @@ void GameScene::Update()
 	// 【サンプル】ステージの右端まで来たらクリア(ステージが読み込めていない時は調べない)
 	if (m_stage.GetWidth() > 0.0f && m_fish.GetPos().x > m_stage.GetWidth() - GOAL_MARGIN) {
 		m_pRecord->clearTime[m_pRecord->stageNo] = m_playTime;
-		m_nextScene = SCENE_RESULT;
+		Game::GetInstance()->ChangeScene(SCENE_RESULT);
 	}
 }
 
@@ -141,7 +146,7 @@ void GameScene::CheckHit()
 		if (m_fish.IsSpinning() || IsFront(m_fish.GetPos(), m_fish.GetAngle(), enemy.collider)) {
 			m_enemyAlive[enemy.ownerIndex] = false;
 			m_pTime->StartHitstop(HITSTOP_KILL);
-			m_camera.Shake(SHAKE_KILL, SHAKE_TIME);
+			m_camera.Shake(SHAKE_KILL);
 			m_pSound->Play(SOUND_LABEL_SE000);
 		}
 		// 横や後ろから当たったら被弾(被弾した後しばらくは、すり抜ける)
@@ -149,7 +154,7 @@ void GameScene::CheckHit()
 			m_damageTime = DAMAGE_PASS_TIME;
 			m_fish.StopSpin();
 			m_pTime->StartHitstop(HITSTOP_DAMAGE);
-			m_camera.Shake(SHAKE_DAMAGE, SHAKE_TIME);
+			m_camera.Shake(SHAKE_DAMAGE);
 		}
 	}
 }
@@ -206,9 +211,4 @@ void GameScene::Uninit()
 	m_rockImage.Uninit();
 	m_draw.Uninit();
 	m_stage.Uninit();
-}
-
-SCENE_ID GameScene::GetNextScene()
-{
-	return m_nextScene;
 }

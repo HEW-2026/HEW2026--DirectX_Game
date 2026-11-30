@@ -4,22 +4,24 @@
 //==========================================================//
 // 今は仮の画面(画像を1枚表示するだけ)。説明画面の画像ができたら差し替える。
 //
+#include "Scene.h"
 #include "Object.h"
 #include "Action.h"
-#include "SceneID.h"
 
-class TitleScene
+class TitleScene : public Scene
 {
 public:
-	void Init(Action* pAction);	// 初期化
-	void Update();				// 更新
-	void Draw();				// 描画
-	void Uninit();				// 終了
-	SCENE_ID GetNextScene();	// 次のシーン(変えない時はSCENE_NONE)
+	TitleScene();	// コンストラクタ(Init を呼ぶ)
+	~TitleScene();	// デストラクタ(Uninit を呼ぶ)
+
+	void Update();	// 更新
+	void Draw();	// 描画
 
 private:
-	Action* m_pAction = nullptr;		// 操作
-	Object m_image;						// 仮のタイトル画像
-	int m_frame = 0;					// 経過フレーム数(点滅に使う)
-	SCENE_ID m_nextScene = SCENE_NONE;	// 次のシーン
+	Action* m_pAction = nullptr;	// 操作
+	Object m_image;					// 仮のタイトル画像
+	int m_frame = 0;				// 経過フレーム数(点滅に使う)
+
+	void Init();	// 初期化
+	void Uninit();	// 終了
 };

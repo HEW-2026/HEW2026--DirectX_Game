@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup Label="ProjectConfigurations">
     <ProjectConfiguration Include="Debug|Win32">
@@ -149,6 +149,8 @@
     <ClCompile Include="Core\ColliderList.cpp" />
     <ClCompile Include="Core\DrawList.cpp" />
     <ClCompile Include="Game\Scenes\TitleScene.cpp" />
+    <ClCompile Include="Game\Scenes\Scene.cpp" />
+    <ClCompile Include="Core\Fade.cpp" />
     <ClCompile Include="Game\Scenes\GameScene.cpp" />
     <ClCompile Include="Game\Scenes\ResultScene.cpp" />
     <ClCompile Include="Game\Actors\SampleFish.cpp" />
@@ -168,6 +170,7 @@
     <ClInclude Include="Game\Game.h" />
     <ClInclude Include="Game\Stages\Stage.h" />
     <ClInclude Include="Game\GameRecord.h" />
+    <ClInclude Include="Game\JuiceConfig.h" />
     <ClInclude Include="Core\Body.h" />
     <ClInclude Include="Core\Camera.h" />
     <ClInclude Include="Core\WallList.h" />
@@ -176,6 +179,8 @@
     <ClInclude Include="Core\DrawList.h" />
     <ClInclude Include="Game\Scenes\SceneID.h" />
     <ClInclude Include="Game\Scenes\TitleScene.h" />
+    <ClInclude Include="Game\Scenes\Scene.h" />
+    <ClInclude Include="Core\Fade.h" />
     <ClInclude Include="Game\Scenes\GameScene.h" />
     <ClInclude Include="Game\Scenes\ResultScene.h" />
     <ClInclude Include="Game\Actors\SampleFish.h" />

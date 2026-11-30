@@ -1,11 +1,20 @@
 ﻿#include "TitleScene.h"
+#include "Game.h"
 
-void TitleScene::Init(Action* pAction)
+TitleScene::TitleScene()
 {
-	m_pAction = pAction;
-	m_pAction->ResetInput(); // 前のシーンで押したボタンを持ち越さない
+	Init();
+}
+
+TitleScene::~TitleScene()
+{
+	Uninit();
+}
+
+void TitleScene::Init()
+{
+	m_pAction = Game::GetInstance()->GetAction();
 	m_frame = 0;
-	m_nextScene = SCENE_NONE;
 
 	// 仮のタイトル画像(画面座標。画面中央に大きく表示する)
 	m_image.Init("asset/chara_test.png", 3, 4);
@@ -19,7 +28,7 @@ void TitleScene::Update()
 
 	// 決定でゲームへ
 	if (m_pAction->IsDecideTrigger()) {
-		m_nextScene = SCENE_GAME;
+		Game::GetInstance()->ChangeScene(SCENE_GAME);
 	}
 }
 
@@ -38,9 +47,4 @@ void TitleScene::Draw()
 void TitleScene::Uninit()
 {
 	m_image.Uninit();
-}
-
-SCENE_ID TitleScene::GetNextScene()
-{
-	return m_nextScene;
 }

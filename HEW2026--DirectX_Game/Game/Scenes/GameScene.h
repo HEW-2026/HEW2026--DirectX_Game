@@ -10,8 +10,9 @@
 //   Update：タイマー → 魚(壁・岩に当たって滑る) → 当たり判定(CheckHit) → カメラ
 //   Draw  ：描く順番は呼ぶ順ではなく DRAW_LAYER で決まる
 //
-// Init は2回目以降(もう一度遊ぶ時)も呼ばれるので、メンバーは全部 Init か ResetSample で決め直すこと。
+// シーンに入るたびに new されるので、メンバーは毎回最初の値から始まる。
 //
+#include "Scene.h"
 #include "Object.h"
 #include "Action.h"
 #include "sound.h"
@@ -22,32 +23,33 @@
 #include "ColliderList.h"
 #include "WallList.h"
 #include "Stage.h"
-#include "SceneID.h"
 #include "GameRecord.h"
 #include "SampleFish.h"
 
 #define SAMPLE_ENEMY_MAX (5) // 【サンプル】敵の数
 
-class GameScene
+class GameScene : public Scene
 {
 public:
-	void Init(Action* pAction, Sound* pSound, GameTime* pTime, GameRecord* pRecord);	// 初期化
-	void Update();				// 更新
-	void Draw();				// 描画
-	void Uninit();				// 終了
-	SCENE_ID GetNextScene();	// 次のシーン(変えない時はSCENE_NONE)
+	GameScene();	// コンストラクタ(Init を呼ぶ)
+	~GameScene();	// デストラクタ(Uninit を呼ぶ)
+
+	void Update();	// 更新
+	void Draw();	// 描画
 
 private:
 	Action* m_pAction = nullptr;	// 操作
 	Sound* m_pSound = nullptr;		// サウンド
 	GameTime* m_pTime = nullptr;	// ゲーム内の時間
 	GameRecord* m_pRecord = nullptr;	// 記録(クリアタイムを書き込む)
-	SCENE_ID m_nextScene = SCENE_NONE;	// 次のシーン
 
 	Stage m_stage;		// ステージ
 	Camera m_camera;	// カメラ
 	DrawUtil m_draw;	// デバッグ表示
 	float m_playTime = 0.0f;	// 経過時間(秒。ヒットストップ中はゆっくり進む)
+
+	void Init();	// 初期化
+	void Uninit();	// 終了
 
 	// 【サンプル】ここから
 	SampleFish m_fish;							// 魚
