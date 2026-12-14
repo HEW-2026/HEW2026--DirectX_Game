@@ -32,6 +32,8 @@ struct DrawItem
 	DirectX::XMFLOAT4 color;	// 色
 	float numU;					// 表示するコマ(横に何番目か)
 	float numV;					// 表示するコマ(縦に何番目か)
+	bool flipX;					// 左右反転
+	bool flipY;					// 上下反転
 };
 
 class DrawList

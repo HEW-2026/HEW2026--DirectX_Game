@@ -25,6 +25,8 @@ void DrawList::Add(Object* pObject, DRAW_LAYER layer)
 	item.color = pObject->GetColor();
 	item.numU = pObject->numU;
 	item.numV = pObject->numV;
+	item.flipX = pObject->IsFlipX();
+	item.flipY = pObject->IsFlipY();
 	m_item[m_count] = item;
 	m_count++;
 }
@@ -45,6 +47,7 @@ void DrawList::DrawAll()
 			pObject->SetColor(item.color.x, item.color.y, item.color.z, item.color.w);
 			pObject->numU = item.numU;
 			pObject->numV = item.numV;
+			pObject->SetFlip(item.flipX, item.flipY);
 			pObject->Draw();
 		}
 	}

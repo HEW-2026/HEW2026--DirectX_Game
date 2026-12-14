@@ -22,6 +22,9 @@ private:
 	float m_angle = 0.0f;
 	// 色
 	DirectX::XMFLOAT4 m_color = { 1.0f, 1.0f, 1.0f, 1.0f };
+	// 反転(true:反転して描く)
+	bool m_flipX = false; // 左右
+	bool m_flipY = false; // 上下
 
 	// 頂点バッファ
 	ID3D11Buffer* m_pVertexBuffer = nullptr;
@@ -43,9 +46,12 @@ public:
 	void SetSize(float x, float y, float z);//大きさをセット
 	void SetAngle(float a);                 //角度をセット
 	void SetColor(float r, float g, float b, float a); //色をセット
+	void SetFlip(bool flipX, bool flipY);   //反転をセット(左右、上下)
 
 	DirectX::XMFLOAT3 GetPos(void);   //座標をゲット
 	DirectX::XMFLOAT3 GetSize(void);  //大きさをゲット
 	float GetAngle(void);             //角度をゲット
 	DirectX::XMFLOAT4 GetColor(void); //色をゲット
+	bool IsFlipX(void);               //左右反転しているか
+	bool IsFlipY(void);               //上下反転しているか
 };

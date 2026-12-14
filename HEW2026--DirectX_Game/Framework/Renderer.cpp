@@ -284,6 +284,18 @@ HRESULT RendererInit(HWND hwnd)
 	g_pDeviceContext->OMSetDepthStencilState(pDSState, 1);
 	pDSState->Release(); // セットした後は不要なので解放する
 
+	// 裏向きのポリゴンも描く(左右・上下反転した画像が消えないように)
+	ID3D11RasterizerState* pRSState;
+	D3D11_RASTERIZER_DESC rsDesc;
+	ZeroMemory(&rsDesc, sizeof(rsDesc));
+	rsDesc.FillMode = D3D11_FILL_SOLID; // 塗りつぶして描く
+	rsDesc.CullMode = D3D11_CULL_NONE;  // 裏向きでも描く
+	rsDesc.DepthClipEnable = TRUE;
+	hr = g_pDevice->CreateRasterizerState(&rsDesc, &pRSState);
+	if (FAILED(hr)) return hr;
+	g_pDeviceContext->RSSetState(pRSState);
+	pRSState->Release(); // セットした後は不要なので解放する
+
 	// 現在のウィンドウサイズに合わせて、バッファとビューポートを設定し直す
 	ResizeWindow(rect.Width(), rect.Height());
 

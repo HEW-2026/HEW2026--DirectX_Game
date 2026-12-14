@@ -56,7 +56,12 @@ void Object::Draw()
 		SCREEN_WIDTH, SCREEN_HEIGHT, 0.0f, 3.0f);
 
 	// ワールド変換行列を作成
-	DirectX::XMMATRIX matrixScale = DirectX::XMMatrixScaling(m_size.x, m_size.y, m_size.z);//大きさ
+	// 反転する時は大きさをマイナスにする
+	float sizeX = m_size.x;
+	float sizeY = m_size.y;
+	if (m_flipX) sizeX = -sizeX; // 左右反転
+	if (m_flipY) sizeY = -sizeY; // 上下反転
+	DirectX::XMMATRIX matrixScale = DirectX::XMMatrixScaling(sizeX, sizeY, m_size.z);//大きさ
 	DirectX::XMMATRIX matrixAngle = DirectX::XMMatrixRotationZ(m_angle * 3.14f / 180);//向き
 	DirectX::XMMATRIX matrixPosition = DirectX::XMMatrixTranslation(m_pos.x, m_pos.y, m_pos.z);//位置
 	DirectX::XMMATRIX matrixWorld = matrixScale * matrixAngle * matrixPosition; //ワールド変換行列を作成
@@ -117,6 +122,13 @@ void Object::SetColor(float r, float g, float b, float a)
 	m_color.w = a;
 }
 
+void Object::SetFlip(bool flipX, bool flipY)
+{
+	//反転をセットする
+	m_flipX = flipX;
+	m_flipY = flipY;
+}
+
 DirectX::XMFLOAT3 Object::GetPos(void)
 {
 	return m_pos; //座標をゲット
@@ -135,4 +147,14 @@ float Object::GetAngle(void)
 DirectX::XMFLOAT4 Object::GetColor(void)
 {
 	return m_color; //色をゲット
+}
+
+bool Object::IsFlipX(void)
+{
+	return m_flipX; //左右反転しているか
+}
+
+bool Object::IsFlipY(void)
+{
+	return m_flipY; //上下反転しているか
 }
