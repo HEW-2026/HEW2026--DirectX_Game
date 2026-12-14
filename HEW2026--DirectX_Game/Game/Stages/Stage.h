@@ -9,6 +9,7 @@
 // 使い方
 //   m_stage.Init("asset/Stage/sample.csv");      // 画像を読み込み、ステージを読み込む
 //   m_stage.Load("asset/Stage/stage02.csv");     // 別のステージに変える(画像はそのまま)
+//   m_stage.Reload();                            // 同じステージを読み直す(やり直し。SetTile で変えたマスも戻る)
 //   m_stage.Draw(&m_camera);                     // 画面に映っているタイルだけ描く
 //   m_body.Move(move, m_stage.GetWalls());       // 壁にぶつかる
 //   if (m_stage.IsSolid(x, y)) { ... }           // その点が壁の中か
@@ -62,6 +63,7 @@ class Stage
 public:
 	void Init(const char* filename);	// ステージを初期化(タイル画像を読み込み、Load する)
 	bool Load(const char* filename);	// CSVファイルを読み込み、壁の線を作る。失敗したら false
+	bool Reload();					// 最後に Load したファイルを読み直す。失敗したら false
 	void Draw(Camera* pCamera);		// ステージを描画(画面に映っているタイルだけ)
 	void Uninit();					// ステージを終了
 
@@ -85,6 +87,7 @@ private:
 	WallList m_walls;	// 壁の線
 	StageSpawn m_spawn[STAGE_SPAWN_MAX];	// CSVに置いた物
 	int m_spawnCount = 0;					// CSVに置いた物の数
+	const char* m_pFileName = nullptr;		// 最後に Load したファイル名(Reload で使う。文字列は "〜.csv" か STAGE_FILE を渡すこと)
 
 	bool LoadCSV(const char* filename);	// CSVファイルを読み込む
 	void SetCell(int x, int y, int number);	// CSVの数字1つを、タイルか物の配置として入れる

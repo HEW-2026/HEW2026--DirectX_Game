@@ -35,7 +35,7 @@ void GameScene::Init()
 	m_pRecord = Game::GetInstance()->GetRecord();
 
 	// ステージ
-	m_stage.Init("asset/Stage/sample.csv");
+	m_stage.Init(m_pRecord->GetStageFile());
 
 	// デバッグ表示
 	m_draw.Init(&m_camera);
@@ -81,6 +81,7 @@ void GameScene::ResetSample()
 	// 時間とカメラも最初に戻す(ヒットストップ・揺れ・引き具合が残らないように)
 	m_pTime->Init();
 	m_camera.Init();
+	m_juice.Init(m_pTime, &m_camera);
 	m_camera.SetBounds(0.0f, 0.0f, m_stage.GetWidth(), m_stage.GetHeight()); // ステージの外を映さない
 	m_camera.SetPos(FISH_START_X, FISH_START_Y);
 }
@@ -94,10 +95,12 @@ void GameScene::Update()
 
 	// 【サンプル】やり直し
 	if (m_pAction->IsRetryTrigger()) {
+		m_stage.Reload();
 		ResetSample();
 	}
 
 	float timeScale = m_pTime->GetScale();	// 時間の進み(ヒットストップ中は小さい)
+	m_juice.Update();
 
 	// タイマーを進める・減らす
 	m_playTime += PER_SEC(1.0f) * timeScale;
@@ -117,8 +120,13 @@ void GameScene::Update()
 
 	// 【サンプル】ステージの右端まで来たらクリア(ステージが読み込めていない時は調べない)
 	if (m_stage.GetWidth() > 0.0f && m_fish.GetPos().x > m_stage.GetWidth() - GOAL_MARGIN) {
-		m_pRecord->clearTime[m_pRecord->stageNo] = m_playTime;
-		Game::GetInstance()->ChangeScene(SCENE_RESULT);
+		m_pRecord->SetClearTime(m_playTime);
+		if (m_pRecord->NextStage()) {
+			Game::GetInstance()->ChangeScene(SCENE_GAME);	// 次のステージ(新しい GameScene が次のCSVを読む)
+		}
+		else {
+			Game::GetInstance()->ChangeScene(SCENE_RESULT);	// 最後のステージだったら ALL CLEAR
+		}
 	}
 }
 
@@ -145,16 +153,19 @@ void GameScene::CheckHit()
 		// 回転中か、正面から当たったら倒す(enemy.ownerIndex が m_enemy の何番目か)
 		if (m_fish.IsSpinning() || IsFront(m_fish.GetPos(), m_fish.GetAngle(), enemy.collider)) {
 			m_enemyAlive[enemy.ownerIndex] = false;
-			m_pTime->StartHitstop(HITSTOP_KILL);
-			m_camera.Shake(SHAKE_KILL);
+			if (m_fish.IsSpinning()) {
+				m_juice.Play(JUICE_SPIN_KILL);
+			}
+			else {
+				m_juice.Play(JUICE_KILL);
+			}
 			m_pSound->Play(SOUND_LABEL_SE000);
 		}
 		// 横や後ろから当たったら被弾(被弾した後しばらくは、すり抜ける)
 		else if (m_damageTime <= 0.0f) {
 			m_damageTime = DAMAGE_PASS_TIME;
 			m_fish.StopSpin();
-			m_pTime->StartHitstop(HITSTOP_DAMAGE);
-			m_camera.Shake(SHAKE_DAMAGE);
+			m_juice.Play(JUICE_DAMAGE);
 		}
 	}
 }

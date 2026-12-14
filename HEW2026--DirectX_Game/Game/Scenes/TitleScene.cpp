@@ -28,6 +28,7 @@ void TitleScene::Update()
 
 	// 決定でゲームへ
 	if (m_pAction->IsDecideTrigger()) {
+		Game::GetInstance()->GetRecord()->Reset();	// STAGE 1 から始める
 		Game::GetInstance()->ChangeScene(SCENE_GAME);
 	}
 }

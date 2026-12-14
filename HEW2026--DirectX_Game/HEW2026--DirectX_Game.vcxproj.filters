@@ -75,6 +75,9 @@
     <ClCompile Include="Game\Game.cpp">
       <Filter>ソース ファイル\Game</Filter>
     </ClCompile>
+    <ClCompile Include="Game\GameRecord.cpp">
+      <Filter>ソース ファイル\Game</Filter>
+    </ClCompile>
     <ClCompile Include="Game\Stages\Stage.cpp">
       <Filter>ソース ファイル\Game\Stages</Filter>
     </ClCompile>
@@ -126,6 +129,9 @@
     <ClCompile Include="Core\GameTime.cpp">
       <Filter>ソース ファイル\Core</Filter>
     </ClCompile>
+    <ClCompile Include="Core\Juice.cpp">
+      <Filter>ソース ファイル\Core</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Game\Game.h">
@@ -165,6 +171,9 @@
       <Filter>ヘッダー ファイル\Core</Filter>
     </ClInclude>
     <ClInclude Include="Game\GameRecord.h">
+      <Filter>ヘッダー ファイル\Game</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\StageList.h">
       <Filter>ヘッダー ファイル\Game</Filter>
     </ClInclude>
     <ClInclude Include="Game\JuiceConfig.h">
@@ -210,6 +219,9 @@
       <Filter>ヘッダー ファイル\Game\Actors</Filter>
     </ClInclude>
     <ClInclude Include="Core\GameTime.h">
+      <Filter>ヘッダー ファイル\Core</Filter>
+    </ClInclude>
+    <ClInclude Include="Core\Juice.h">
       <Filter>ヘッダー ファイル\Core</Filter>
     </ClInclude>
   </ItemGroup>

@@ -3,15 +3,15 @@
 #include <math.h>
 
 // キーの割り当て(キーボード・マウス)
-#define KEY_DRIFT_MOUSE (VK_LBUTTON) // ドリフト(マウス)
 #define KEY_DRIFT       (VK_SPACE)   // ドリフト(キーボード)
-#define KEY_SPIN        (VK_RBUTTON) // 回転アタック
+#define KEY_SPIN        (VK_LBUTTON) // 回転アタック(仕様 v139)
 #define KEY_RETRY       ('R')        // やり直し
 #define KEY_DECIDE      (VK_RETURN)  // 決定(左クリックとスペースも決定になる)
+#define KEY_DECIDE_MOUSE (VK_LBUTTON) // 決定(マウス)
 #define KEY_DEBUG       (VK_F1)      // デバッグ表示の切り替え
 
 // ボタンの割り当て(Xboxコントローラー)
-#define BUTTON_SPIN     (XINPUT_A)     // 回転アタック
+#define BUTTON_SPIN     (XINPUT_B)     // 回転アタック(仕様 v139)
 #define BUTTON_RETRY    (XINPUT_BACK)  // やり直し(View)
 #define BUTTON_DECIDE   (XINPUT_A)     // 決定
 #define BUTTON_START    (XINPUT_START) // 決定(Menu)
@@ -46,10 +46,9 @@ void Action::Update()
 		m_ignoreFrame--;
 	}
 
-	// ドリフト：マウス・キーボード・RTのどれか。全部離した時に「離した」とする
+	// ドリフト：キーボード・RTのどちらか。全部離した時に「離した」とする
 	m_driftOld = m_drift;
-	m_drift = m_pInput->GetKeyPress(KEY_DRIFT_MOUSE)
-		|| m_pInput->GetKeyPress(KEY_DRIFT)
+	m_drift = m_pInput->GetKeyPress(KEY_DRIFT)
 		|| m_pInput->GetRightTrigger() >= TRIGGER_DRIFT_ON;
 
 	// シーン切り替え前から押しているドリフトは、一度離すまで無視する(開始直後のダッシュ防止)
@@ -102,7 +101,7 @@ bool Action::IsDecideTrigger()
 {
 	if (!m_isActive || m_ignoreFrame > 0) return false;
 	return m_pInput->GetKeyTrigger(KEY_DECIDE)
-		|| m_pInput->GetKeyTrigger(KEY_DRIFT_MOUSE)
+		|| m_pInput->GetKeyTrigger(KEY_DECIDE_MOUSE)
 		|| m_pInput->GetKeyTrigger(KEY_DRIFT)
 		|| m_pInput->GetButtonTrigger(BUTTON_DECIDE)
 		|| m_pInput->GetButtonTrigger(BUTTON_START);

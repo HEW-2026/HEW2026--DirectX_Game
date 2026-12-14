@@ -18,6 +18,7 @@
 #include "sound.h"
 #include "GameTime.h"
 #include "Camera.h"
+#include "Juice.h"
 #include "DrawUtil.h"
 #include "Collider.h"
 #include "ColliderList.h"
@@ -45,6 +46,7 @@ private:
 
 	Stage m_stage;		// ステージ
 	Camera m_camera;	// カメラ
+	Juice m_juice;		// 手触り(ヒットストップと揺れ)
 	DrawUtil m_draw;	// デバッグ表示
 	float m_playTime = 0.0f;	// 経過時間(秒。ヒットストップ中はゆっくり進む)
 

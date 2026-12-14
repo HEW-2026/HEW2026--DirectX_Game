@@ -33,9 +33,19 @@ void Stage::Init(const char* filename)
 
 bool Stage::Load(const char* filename)
 {
+	m_pFileName = filename; // やり直す時に同じファイルを読むため覚えておく
 	bool isOk = LoadCSV(filename);
 	MakeWalls();
 	return isOk;
+}
+
+bool Stage::Reload()
+{
+	// まだ一度も読み込んでいない時は何もしない
+	if (m_pFileName == nullptr) {
+		return false;
+	}
+	return Load(m_pFileName);
 }
 
 void Stage::Draw(Camera* pCamera)

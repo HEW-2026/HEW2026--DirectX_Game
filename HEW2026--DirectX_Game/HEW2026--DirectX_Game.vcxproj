@@ -133,6 +133,7 @@
     <ClCompile Include="Core\Collider.cpp" />
     <ClCompile Include="Core\DrawUtil.cpp" />
     <ClCompile Include="Core\GameTime.cpp" />
+    <ClCompile Include="Core\Juice.cpp" />
     <ClCompile Include="Game\Stages\Stage.cpp" />
     <ClCompile Include="main.cpp" />
     <ClCompile Include="Framework\input.cpp" />
@@ -142,6 +143,7 @@
     <ClCompile Include="Framework\stb_image.cpp" />
     <ClCompile Include="Framework\Texture.cpp" />
     <ClCompile Include="Game\Game.cpp" />
+    <ClCompile Include="Game\GameRecord.cpp" />
     <ClCompile Include="Core\Body.cpp" />
     <ClCompile Include="Core\Camera.cpp" />
     <ClCompile Include="Core\WallList.cpp" />
@@ -161,6 +163,7 @@
     <ClInclude Include="Core\Action.h" />
     <ClInclude Include="Core\DrawUtil.h" />
     <ClInclude Include="Core\GameTime.h" />
+    <ClInclude Include="Core\Juice.h" />
     <ClInclude Include="Framework\input.h" />
     <ClInclude Include="Framework\Object.h" />
     <ClInclude Include="Framework\Renderer.h" />
@@ -170,6 +173,7 @@
     <ClInclude Include="Game\Game.h" />
     <ClInclude Include="Game\Stages\Stage.h" />
     <ClInclude Include="Game\GameRecord.h" />
+    <ClInclude Include="Game\StageList.h" />
     <ClInclude Include="Game\JuiceConfig.h" />
     <ClInclude Include="Core\Body.h" />
     <ClInclude Include="Core\Camera.h" />
